@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9급 군무원 차수별 철화양인고 비율</title>
+
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #2563eb;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --chip-bg: #eef2ff;
+      --chip-text: #3730a3;
+      --summary-bg: #f8fbff;
+      --summary-active: #eff6ff;
+      --badge-bg: #dbeafe;
+      --badge-text: #1d4ed8;
+      --target-bg: #dcfce7;
+      --target-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Malgun Gothic", "맑은 고딕", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      padding: 32px 16px;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 32px;
+      color: var(--primary);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .sub-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.8;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    .info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .info-chip {
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: bold;
+    }
+
+    .notice {
+      margin-top: 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .status {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--error-bg);
+      color: var(--error-text);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .filter-field label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    select,
+    .reset-button {
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    select {
+      min-width: 180px;
+      max-width: 100%;
+    }
+
+    .reset-button {
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .reset-button:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .overview-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--summary-bg);
+    }
+
+    .overview-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .overview-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .overview-caption {
+      margin-top: 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .summary-item {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--summary-bg);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .summary-item:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .summary-item:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .summary-item.active {
+      border-color: var(--primary-hover);
+      background: var(--summary-active);
+    }
+
+    .summary-item .label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 7px;
+    }
+
+    .summary-item .count {
+      display: block;
+      font-size: 30px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .summary-item .detail {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .summary-item .period {
+      display: block;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .summary-item .region-detail {
+      display: block;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.9;
+    }
+
+    .rate-track {
+      display: block;
+      margin-top: 12px;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rate-fill {
+      display: block;
+      height: 100%;
+      background: var(--primary-hover);
+      border-radius: 999px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    tr:nth-child(even) td {
+      background: #fcfdff;
+    }
+
+    .numeric {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .selected-stat-row td {
+      background: #eff6ff !important;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .badge.target {
+      background: var(--target-bg);
+      color: var(--target-text);
+    }
+
+    .badge.normal {
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 24px 12px;
+      text-align: center;
+    }
+
+    .table-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .table-heading h2 {
+      margin-bottom: 0;
+    }
+
+    .result-count {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .site-top-header {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto 30px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .site-top-inner {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .site-logo {
+      color: var(--primary);
+      font-size: 17px;
+      font-weight: bold;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .site-nav a {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .site-nav a:hover {
+      color: var(--primary-hover);
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 1280px;
+      margin: 30px auto 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .site-footer-inner {
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .footer-text {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .footer-notice {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 20px 10px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .site-top-inner {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .site-nav {
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .filter-field {
+        width: 100%;
+      }
+
+      select,
+      .reset-button {
+        width: 100%;
+      }
+
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .overview-value {
+        font-size: 25px;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+
+      table {
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        padding: 8px 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-top-header">
+    <div class="site-top-inner">
+      <a href="../main.html" class="site-logo">군무원 배정정보</a>
+
+      <nav class="site-nav">
+        <a href="../main.html">홈</a>
+        <a href="region-history.html">직렬별</a>
+        <a href="round-stats.html">차수별</a>
+        <a href="OpenStreetMap.html">지도 보기</a>
+        <a href="QNA.html">QNA</a>
+
+        <a
+          href="https://gall.dcinside.com/mgallery/board/view?id=soider&no=952492"
+          target="_blank"
+          rel="noopener noreferrer"
+        >사용법</a>
+
+        <a
+          href="https://m-recruit.mnd.go.kr/?w2xPath=/ui/ts/common/layout/index.xml"
+          target="_blank"
+          rel="noopener noreferrer"
+        >국방 포털</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>9급 군무원 차수별 철화양인고 비율</h1>
+
+    <p class="sub-text">
+      각 차수 전체 인원 중 철원·화천·양구·인제·강원 고성 배정 인원의
+      비율을 확인합니다.
+    </p>
+
+    <section class="card">
+      <h2>집계 기준</h2>
+
+      <div class="info-bar">
+        <span class="info-chip">9급 대상</span>
+        <span class="info-chip">당해 12월 1일 ~ 다음해 11월 30일</span>
+        <span class="info-chip">철원·화천·양구·인제·강원 고성</span>
+        <span class="info-chip" id="latest-date">최신 임용예정일 확인 중</span>
+      </div>
+
+      <p class="notice">
+        비율 = 해당 차수의 철화양인고 인원 ÷ 해당 차수 전체 인원 × 100<br />
+        차수는 기존 방식대로 연도별 데이터에 존재하는 임용 월을 순서대로
+        1차·2차·3차로 분류합니다. 공식 임용 차수와 다를 수 있습니다.<br />
+        고성은 지역명에 ‘강원’과 ‘고성’이 함께 있는 경우만 포함합니다.
+        ‘고성’만 적힌 행은 자동 포함하지 않습니다.
+      </p>
+
+      <div id="data-status" class="status" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>필터 선택</h2>
+
+      <div class="filter-row">
+        <div class="filter-field">
+          <label for="yearSelect">기준 연도</label>
+          <select id="yearSelect">
+            <option value="전체">전체 연도</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="roundSelect">임용 차수</label>
+          <select id="roundSelect">
+            <option value="전체">전체 차수</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="seriesSelect">직렬</label>
+          <select id="seriesSelect">
+            <option value="전체">전체 직렬</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="regionViewSelect">상세 목록 표시</label>
+          <select id="regionViewSelect">
+            <option value="전체">전체 지역</option>
+            <option value="철화양인고">철화양인고만</option>
+            <option value="기타">철화양인고 외 지역</option>
+          </select>
+        </div>
+
+        <button type="button" id="resetButton" class="reset-button">
+          필터 초기화
+        </button>
+      </div>
+
+      <p class="notice">
+        ‘상세 목록 표시’는 하단 목록에만 적용됩니다.
+        비율의 분모는 항상 선택한 연도·차수·직렬의 전체 인원입니다.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>선택 조건 집계</h2>
+
+      <div class="overview-grid">
+        <div class="overview-item">
+          <div class="overview-label">전체 인원</div>
+          <div id="overview-total" class="overview-value">0명</div>
+        </div>
+
+        <div class="overview-item">
+          <div class="overview-label">철화양인고 인원</div>
+          <div id="overview-target" class="overview-value">0명</div>
+        </div>
+
+        <div class="overview-item">
+          <div class="overview-label">철화양인고 비율</div>
+          <div id="overview-rate" class="overview-value">0.0%</div>
+        </div>
+      </div>
+
+      <p id="overview-caption" class="overview-caption"></p>
+    </section>
+
+    <section class="card">
+      <h2>차수별 철화양인고 비율</h2>
+
+      <p class="sub-text">
+        선택한 연도·직렬의 차수를 표시합니다.
+        카드를 누르면 해당 차수의 집계와 상세 목록을 확인할 수 있습니다.
+        같은 카드를 다시 누르면 전체 차수로 돌아갑니다.
+      </p>
+
+      <div id="summary" class="summary-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>차수별 집계표</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>차수</th>
+              <th>임용 월</th>
+              <th class="numeric">전체</th>
+              <th class="numeric">철원</th>
+              <th class="numeric">화천</th>
+              <th class="numeric">양구</th>
+              <th class="numeric">인제</th>
+              <th class="numeric">강원 고성</th>
+              <th class="numeric">철화양인고 합계</th>
+              <th class="numeric">비율</th>
+            </tr>
+          </thead>
+          <tbody id="statsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="table-heading">
+        <h2>상세 목록</h2>
+        <span id="result-count" class="result-count">0건</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>계급</th>
+              <th>직렬</th>
+              <th>지역</th>
+              <th>부대</th>
+              <th>임용예정일</th>
+              <th>차수</th>
+              <th>지역 분류</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="footer-text">©ㆍ육통이ㆍ</div>
+      <div class="footer-notice">
+        본 사이트의 데이터는 참고용이며 실제 인사 결과와 다를 수 있습니다.
+      </div>
+    </div>
+  </footer>
+
+  <script src="../data.js"></script>
+
+  <script>
+    "use strict";
+
+    // ==========================================
+    // 날짜 처리
+    // ==========================================
+
+    function parseKoreanDotDate(value) {
+      const text = String(value ?? "").trim();
+
+      const match = text.match(
+        /^(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.?$/
+      );
+
+      if (!match) return null;
+
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+
+      if (
+        year < 1000 ||
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > 31
+      ) {
+        return null;
+      }
+
+      const date = new Date(Date.UTC(year, month - 1, day));
+
+      if (
+        date.getUTCFullYear() !== year ||
+        date.getUTCMonth() + 1 !== month ||
+        date.getUTCDate() !== day
+      ) {
+        return null;
+      }
+
+      return {
+        year,
+        month,
+        day,
+        value: year * 10000 + month * 100 + day
+      };
+    }
+
+    function pad2(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function getExamYear(parsed) {
+      return parsed.month === 12
+        ? parsed.year
+        : parsed.year - 1;
+    }
+
+    function getAppointmentBucket(parsed) {
+      return `${parsed.year}-${pad2(parsed.month)}`;
+    }
+
+    function normalizeSeries(value) {
+      return String(value ?? "").trim();
+    }
+
+    // ==========================================
+    // 철화양인고 지역 판별
+    // ==========================================
+
+    function getBorderRegion(value) {
+      const region = String(value ?? "")
+        .replace(/\s+/g, "")
+        .trim();
+
+      if (!region) return null;
+
+      if (region.includes("철원")) return "철원";
+      if (region.includes("화천")) return "화천";
+      if (region.includes("양구")) return "양구";
+      if (region.includes("인제")) return "인제";
+
+      if (
+        region.includes("강원") &&
+        region.includes("고성") &&
+        !region.includes("경남") &&
+        !region.includes("경상남")
+      ) {
+        return "고성";
+      }
+
+      return null;
+    }
+
+    // ==========================================
+    // 원본 데이터 읽기
+    // ==========================================
+
+    let rawData = null;
+
+    if (typeof DATA_STORAGE !== "undefined") {
+      rawData = DATA_STORAGE;
+    } else if (typeof window.DATA_STORAGE !== "undefined") {
+      rawData = window.DATA_STORAGE;
+    }
+
+    const sourceData = Array.isArray(rawData)
+      ? rawData.flat(Infinity).filter(item =>
+          item &&
+          typeof item === "object" &&
+          !Array.isArray(item)
+        )
+      : [];
+
+    const grade9Data = sourceData.filter(item =>
+      String(item["계급"] ?? "").trim() === "9급"
+    );
+
+    let invalidDateCount = 0;
+
+    const prepared = [];
+
+    grade9Data.forEach(item => {
+      const parsedDate = parseKoreanDotDate(item["임용예정일"]);
+
+      if (!parsedDate) {
+        invalidDateCount += 1;
+        return;
+      }
+
+      prepared.push({
+        ...item,
+        parsedDate,
+        examYear: getExamYear(parsedDate),
+        bucket: getAppointmentBucket(parsedDate),
+        series: normalizeSeries(item["직렬"]),
+        borderRegion: getBorderRegion(item["지역"])
+      });
+    });
+
+    // ==========================================
+    // 연도별 임용 월로 차수 생성
+    // ==========================================
+
+    const bucketMapByYear = new Map();
+
+    prepared.forEach(item => {
+      if (!bucketMapByYear.has(item.examYear)) {
+        bucketMapByYear.set(item.examYear, new Set());
+      }
+
+      bucketMapByYear.get(item.examYear).add(item.bucket);
+    });
+
+    const roundMapByYear = new Map();
+
+    bucketMapByYear.forEach((buckets, year) => {
+      const roundMap = new Map();
+
+      Array.from(buckets)
+        .sort()
+        .forEach((bucket, index) => {
+          roundMap.set(bucket, index + 1);
+        });
+
+      roundMapByYear.set(year, roundMap);
+    });
+
+    const processed = prepared.map(item => {
+      const round = roundMapByYear
+        .get(item.examYear)
+        .get(item.bucket);
+
+      return {
+        ...item,
+        round,
+        roundLabel: `${item.examYear}-${round}차`
+      };
+    });
+
+    processed.sort((a, b) =>
+      a.examYear - b.examYear ||
+      a.round - b.round ||
+      a.parsedDate.value - b.parsedDate.value ||
+      a.series.localeCompare(b.series, "ko")
+    );
+
+    // ==========================================
+    // 화면 요소
+    // ==========================================
+
+    const yearSelect = document.getElementById("yearSelect");
+    const roundSelect = document.getElementById("roundSelect");
+    const seriesSelect = document.getElementById("seriesSelect");
+    const regionViewSelect = document.getElementById("regionViewSelect");
+    const resetButton = document.getElementById("resetButton");
+
+    const summaryEl = document.getElementById("summary");
+    const statsTableBody = document.getElementById("statsTableBody");
+    const tableBody = document.getElementById("tableBody");
+
+    const overviewTotal = document.getElementById("overview-total");
+    const overviewTarget = document.getElementById("overview-target");
+    const overviewRate = document.getElementById("overview-rate");
+    const overviewCaption = document.getElementById("overview-caption");
+
+    const resultCount = document.getElementById("result-count");
+    const latestDateEl = document.getElementById("latest-date");
+    const statusEl = document.getElementById("data-status");
+
+    const numberFormatter = new Intl.NumberFormat("ko-KR");
+
+    function formatNumber(value) {
+      return numberFormatter.format(value);
+    }
+
+    function formatRate(target, total) {
+      return total > 0
+        ? `${((target / total) * 100).toFixed(1)}%`
+        : "0.0%";
+    }
+
+    function addOption(select, value, label = value) {
+      const option = document.createElement("option");
+      option.value = String(value);
+      option.textContent = String(label);
+      select.appendChild(option);
+    }
+
+    function appendCell(row, value, className = "") {
+      const td = document.createElement("td");
+      td.textContent = String(value ?? "");
+
+      if (className) {
+        td.className = className;
+      }
+
+      row.appendChild(td);
+      return td;
+    }
+
+    function appendEmptyRow(body, colspan, text) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      cell.colSpan = colspan;
+      cell.className = "empty";
+      cell.textContent = text;
+
+      row.appendChild(cell);
+      body.appendChild(row);
+    }
+
+    // ==========================================
+    // 데이터 상태
+    // ==========================================
+
+    function renderDataStatus() {
+      let latest = null;
+
+      sourceData.forEach(item => {
+        const parsed = parseKoreanDotDate(item["임용예정일"]);
+
+        if (parsed && (!latest || parsed.value > latest.value)) {
+          latest = parsed;
+        }
+      });
+
+      latestDateEl.textContent = latest
+        ? `최신 임용예정일: ${latest.year}-${pad2(latest.month)}-${pad2(latest.day)}`
+        : "최신 임용예정일 없음";
+
+      const messages = [];
+
+      if (!Array.isArray(rawData)) {
+        messages.push(
+          "DATA_STORAGE 배열을 찾지 못했습니다. ../data.js 경로와 데이터 변수명을 확인해 주세요."
+        );
+      } else if (sourceData.length === 0) {
+        messages.push("불러온 데이터가 없습니다.");
+      } else if (grade9Data.length === 0) {
+        messages.push(
+          "계급이 '9급'인 데이터가 없습니다. data.js의 계급 표기를 확인해 주세요."
+        );
+      }
+
+      if (invalidDateCount > 0) {
+        messages.push(
+          `날짜를 해석할 수 없는 9급 자료 ${formatNumber(invalidDateCount)}건은 집계에서 제외했습니다. 날짜 형식은 2019.10.1. 형태를 사용해 주세요.`
+        );
+      }
+
+      const ambiguousGoseongCount = processed.filter(item => {
+        const region = String(item["지역"] ?? "")
+          .replace(/\s+/g, "");
+
+        return (
+          region.includes("고성") &&
+          !region.includes("강원") &&
+          !region.includes("경남") &&
+          !region.includes("경상남")
+        );
+      }).length;
+
+      if (ambiguousGoseongCount > 0) {
+        messages.push(
+          `소속이 구분되지 않은 고성 자료 ${formatNumber(ambiguousGoseongCount)}건은 철화양인고 인원에서 제외했습니다. 전체 인원에는 포함됩니다.`
+        );
+      }
+
+      if (messages.length > 0) {
+        statusEl.style.display = "block";
+        statusEl.textContent = messages.join(" ");
+      } else {
+        statusEl.style.display = "none";
+        statusEl.textContent = "";
+      }
+    }
+
+    // ==========================================
+    // 필터 옵션
+    // ==========================================
+
+    function initializeOptions() {
+      const years = Array.from(
+        new Set(processed.map(item => item.examYear))
+      ).sort((a, b) => a - b);
+
+      years.forEach(year => {
+        addOption(yearSelect, year, `${year}년`);
+      });
+
+      const seriesList = Array.from(
+        new Set(
+          processed
+            .map(item => item.series)
+            .filter(Boolean)
+        )
+      ).sort((a, b) => a.localeCompare(b, "ko"));
+
+      seriesList.forEach(series => {
+        addOption(seriesSelect, series);
+      });
+
+      updateRoundOptions();
+    }
+
+    function updateRoundOptions() {
+      const previous = roundSelect.value;
+      const selectedYear = yearSelect.value;
+
+      roundSelect.replaceChildren();
+      addOption(roundSelect, "전체", "전체 차수");
+
+      const seen = new Set();
+
+      processed.forEach(item => {
+        if (
+          selectedYear !== "전체" &&
+          String(item.examYear) !== selectedYear
+        ) {
+          return;
+        }
+
+        if (!seen.has(item.roundLabel)) {
+          seen.add(item.roundLabel);
+          addOption(roundSelect, item.roundLabel);
+        }
+      });
+
+      roundSelect.value = seen.has(previous)
+        ? previous
+        : "전체";
+    }
+
+    // ==========================================
+    // 필터링
+    // ==========================================
+
+    function getBaseData() {
+      const selectedYear = yearSelect.value;
+      const selectedSeries = seriesSelect.value;
+
+      return processed.filter(item => {
+        const matchYear =
+          selectedYear === "전체" ||
+          String(item.examYear) === selectedYear;
+
+        const matchSeries =
+          selectedSeries === "전체" ||
+          item.series === selectedSeries;
+
+        return matchYear && matchSeries;
+      });
+    }
+
+    function getSelectedData() {
+      const selectedRound = roundSelect.value;
+
+      return getBaseData().filter(item =>
+        selectedRound === "전체" ||
+        item.roundLabel === selectedRound
+      );
+    }
+
+    function getDetailData() {
+      const selectedView = regionViewSelect.value;
+
+      return getSelectedData().filter(item => {
+        if (selectedView === "철화양인고") {
+          return Boolean(item.borderRegion);
+        }
+
+        if (selectedView === "기타") {
+          return !item.borderRegion;
+        }
+
+        return true;
+      });
+    }
+
+    // ==========================================
+    // 선택 조건 집계
+    // ==========================================
+
+    function renderOverview() {
+      const data = getSelectedData();
+      const target = data.filter(item => item.borderRegion).length;
+
+      overviewTotal.textContent = `${formatNumber(data.length)}명`;
+      overviewTarget.textContent = `${formatNumber(target)}명`;
+      overviewRate.textContent = formatRate(target, data.length);
+
+      const yearText = yearSelect.value === "전체"
+        ? "전체 연도"
+        : `${yearSelect.value}년`;
+
+      const roundText = roundSelect.value === "전체"
+        ? "전체 차수"
+        : roundSelect.value;
+
+      const seriesText = seriesSelect.value === "전체"
+        ? "전체 직렬"
+        : seriesSelect.value;
+
+      overviewCaption.textContent =
+        `${yearText} · ${roundText} · ${seriesText} 기준입니다. ` +
+        "전체 비율은 차수별 비율의 단순 평균이 아니라 인원을 합산해 계산합니다.";
+    }
+
+    // ==========================================
+    // 차수별 통계 생성
+    // ==========================================
+
+    function getRoundStats() {
+      const stats = new Map();
+
+      getBaseData().forEach(item => {
+        if (!stats.has(item.roundLabel)) {
+          stats.set(item.roundLabel, {
+            label: item.roundLabel,
+            year: item.examYear,
+            round: item.round,
+            bucket: item.bucket,
+            total: 0,
+            target: 0,
+            regions: {
+              철원: 0,
+              화천: 0,
+              양구: 0,
+              인제: 0,
+              고성: 0
+            }
+          });
+        }
+
+        const stat = stats.get(item.roundLabel);
+        stat.total += 1;
+
+        if (item.borderRegion) {
+          stat.target += 1;
+          stat.regions[item.borderRegion] += 1;
+        }
+      });
+
+      return Array.from(stats.values()).sort((a, b) =>
+        a.year - b.year ||
+        a.round - b.round
+      );
+    }
+
+    // ==========================================
+    // 차수별 카드 및 집계표
+    // ==========================================
+
+    function toggleRound(label) {
+      roundSelect.value =
+        roundSelect.value === label ? "전체" : label;
+
+      renderAll();
+    }
+
+    function renderSummary() {
+      summaryEl.replaceChildren();
+      statsTableBody.replaceChildren();
+
+      const stats = getRoundStats();
+
+      if (stats.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "표시할 데이터가 없습니다.";
+        summaryEl.appendChild(empty);
+
+        appendEmptyRow(
+          statsTableBody,
+          10,
+          "해당 조건의 데이터가 없습니다."
+        );
+
+        return;
+      }
+
+      const cardFragment = document.createDocumentFragment();
+      const rowFragment = document.createDocumentFragment();
+
+      stats.forEach(stat => {
+        const rate = stat.total
+          ? (stat.target / stat.total) * 100
+          : 0;
+
+        const active = roundSelect.value === stat.label;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "summary-item";
+        card.classList.toggle("active", active);
+        card.setAttribute("aria-pressed", String(active));
+
+        const label = document.createElement("span");
+        label.className = "label";
+        label.textContent = stat.label;
+
+        const count = document.createElement("span");
+        count.className = "count";
+        count.textContent = formatRate(stat.target, stat.total);
+
+        const detail = document.createElement("span");
+        detail.className = "detail";
+        detail.textContent =
+          `철화양인고 ${formatNumber(stat.target)}명 / ` +
+          `전체 ${formatNumber(stat.total)}명`;
+
+        const period = document.createElement("span");
+        period.className = "period";
+        period.textContent = `임용 월: ${stat.bucket}`;
+
+        const regionDetail = document.createElement("span");
+        regionDetail.className = "region-detail";
+        regionDetail.textContent = Object.entries(stat.regions)
+          .map(([region, value]) =>
+            `${region === "고성" ? "강원 고성" : region} ${formatNumber(value)}명`
+          )
+          .join(" · ");
+
+        const track = document.createElement("span");
+        track.className = "rate-track";
+        track.setAttribute("aria-hidden", "true");
+
+        const fill = document.createElement("span");
+        fill.className = "rate-fill";
+        fill.style.width = `${Math.max(0, Math.min(100, rate))}%`;
+
+        track.appendChild(fill);
+
+        card.append(
+          label,
+          count,
+          detail,
+          period,
+          regionDetail,
+          track
+        );
+
+        card.addEventListener("click", () => {
+          toggleRound(stat.label);
+        });
+
+        cardFragment.appendChild(card);
+
+        const row = document.createElement("tr");
+        row.classList.toggle("selected-stat-row", active);
+
+        appendCell(row, stat.label);
+        appendCell(row, stat.bucket);
+        appendCell(row, formatNumber(stat.total), "numeric");
+        appendCell(row, formatNumber(stat.regions.철원), "numeric");
+        appendCell(row, formatNumber(stat.regions.화천), "numeric");
+        appendCell(row, formatNumber(stat.regions.양구), "numeric");
+        appendCell(row, formatNumber(stat.regions.인제), "numeric");
+        appendCell(row, formatNumber(stat.regions.고성), "numeric");
+        appendCell(row, formatNumber(stat.target), "numeric");
+        appendCell(row, formatRate(stat.target, stat.total), "numeric");
+
+        rowFragment.appendChild(row);
+      });
+
+      summaryEl.appendChild(cardFragment);
+      statsTableBody.appendChild(rowFragment);
+    }
+
+    // ==========================================
+    // 상세 목록
+    // ==========================================
+
+    function renderTable() {
+      tableBody.replaceChildren();
+
+      const filtered = getDetailData();
+
+      resultCount.textContent = `${formatNumber(filtered.length)}건`;
+
+      if (filtered.length === 0) {
+        appendEmptyRow(
+          tableBody,
+          7,
+          "해당 조건의 데이터가 없습니다."
+        );
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      filtered.forEach(item => {
+        const row = document.createElement("tr");
+
+        appendCell(row, item["계급"]);
+        appendCell(row, item["직렬"]);
+        appendCell(row, item["지역"]);
+        appendCell(row, item["부대"]);
+        appendCell(row, item["임용예정일"]);
+
+        const roundCell = document.createElement("td");
+        const roundBadge = document.createElement("span");
+
+        roundBadge.className = "badge";
+        roundBadge.textContent = item.roundLabel;
+
+        roundCell.appendChild(roundBadge);
+        row.appendChild(roundCell);
+
+        const regionCell = document.createElement("td");
+        const regionBadge = document.createElement("span");
+
+        if (item.borderRegion) {
+          regionBadge.className = "badge target";
+          regionBadge.textContent =
+            item.borderRegion === "고성"
+              ? "철화양인고 · 강원 고성"
+              : `철화양인고 · ${item.borderRegion}`;
+        } else {
+          regionBadge.className = "badge normal";
+          regionBadge.textContent = "기타";
+        }
+
+        regionCell.appendChild(regionBadge);
+        row.appendChild(regionCell);
+
+        fragment.appendChild(row);
+      });
+
+      tableBody.appendChild(fragment);
+    }
+
+    // ==========================================
+    // 화면 갱신
+    // ==========================================
+
+    function renderAll() {
+      renderOverview();
+      renderSummary();
+      renderTable();
+    }
+
+    // ==========================================
+    // 이벤트
+    // ==========================================
+
+    yearSelect.addEventListener("change", () => {
+      updateRoundOptions();
+      renderAll();
+    });
+
+    roundSelect.addEventListener("change", renderAll);
+    seriesSelect.addEventListener("change", renderAll);
+
+    regionViewSelect.addEventListener("change", renderTable);
+
+    resetButton.addEventListener("click", () => {
+      yearSelect.value = "전체";
+      seriesSelect.value = "전체";
+      regionViewSelect.value = "전체";
+
+      updateRoundOptions();
+      roundSelect.value = "전체";
+
+      renderAll();
+    });
+
+    // ==========================================
+    // 최초 실행
+    // ==========================================
+
+    renderDataStatus();
+    initializeOptions();
+    renderAll();
+  </script>
+</body>
+</html>
